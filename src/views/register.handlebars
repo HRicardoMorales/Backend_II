@@ -1,0 +1,40 @@
+<h1>Registro</h1>
+<form id="regForm" class="card" style="max-width:520px;">
+    <div class="row">
+        <div style="flex:1">
+            <label>Nombre</label>
+            <input name="first_name" required />
+        </div>
+        <div style="flex:1">
+            <label>Apellido</label>
+            <input name="last_name" required />
+        </div>
+    </div>
+    <label>Email</label>
+    <input type="email" name="email" required />
+    <label>Edad</label>
+    <input type="number" name="age" min="0" />
+    <label>Contraseña</label>
+    <input type="password" name="password" required />
+    <button type="submit">Crear cuenta</button>
+    <p id="msg" style="color:crimson;"></p>
+</form>
+
+<script>
+    const form = document.getElementById('regForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch('/api/sessions/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (res.status === 201) {
+            window.location.href = '/login';
+        } else {
+            const j = await res.json().catch(() => ({ error: 'Error' }));
+            document.getElementById('msg').textContent = j.error || 'No se pudo registrar';
+        }
+    });
+</script>

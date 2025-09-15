@@ -1,0 +1,29 @@
+<h1>Perfil</h1>
+<div id="box" class="card"></div>
+<div class="row" style="margin-top:12px;">
+    <a href="/products">Ir a productos</a>
+    <button id="logoutBtn">Cerrar sesión</button>
+</div>
+
+<script>
+    (async () => {
+        const res = await fetch('/api/sessions/current', { credentials: 'include' });
+        const box = document.getElementById('box');
+        if (!res.ok) {
+            box.innerHTML = '<p>No autenticado. <a href="/login">Login</a></p>';
+            return;
+        }
+        const { payload } = await res.json();
+        box.innerHTML = `
+    <p><b>Nombre:</b> ${payload.first_name} ${payload.last_name}</p>
+    <p><b>Email:</b> ${payload.email}</p>
+    <p><b>Rol:</b> ${payload.role}</p>
+    <p><b>Cart ID:</b> ${payload.cart ?? '-'}</p>
+`;
+    })();
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/sessions/logout', { method: 'POST', credentials: 'include' });
+        window.location.href = '/login';
+    });
+</script>

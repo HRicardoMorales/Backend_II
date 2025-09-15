@@ -1,10 +1,67 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-    <meta charset="UTF-8">
-    <title>Mi App</title>
+    <meta charset="UTF-8" />
+    <title>Ecommerce</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+            margin: 24px;
+        }
+
+        header a {
+            margin-right: 12px;
+        }
+
+        nav {
+            margin-bottom: 16px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .pill {
+            padding: 2px 8px;
+            background: #efefef;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pagination a {
+            margin-right: 8px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
 </head>
+
 <body>
+    <header>
+        <nav>
+            <a href="/products">Productos</a>
+            <a href="/products?cid=">Productos (con CID)</a>
+        </nav>
+    </header>
     {{{body}}}
 </body>
+
 </html>

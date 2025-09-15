@@ -1,55 +1,49 @@
+require('dotenv').config();
 const express = require('express');
 const { create } = require('express-handlebars');
+const mongoose = require('mongoose');
 const path = require('path');
-const http = require('http');
-const { Server } = require('socket.io');
+const cookieParser = require('cookie-parser');
+const passport = require('passport');
 
-const viewsRouter = require('./src/routes/views.router');
 const productsRouter = require('./src/routes/products.router');
+const cartsRouter = require('./src/routes/carts.router');
+const viewsRouter = require('./src/routes/views.router');
+const sessionsRouter = require('./src/routes/sessions.router');
+const usersRouter = require('./src/routes/users.router');
+
+const initPassport = require('./src/config/passport.config');
 
 const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
-
-const hbs = create({ extname: '.handlebars' });
-
-app.engine('.handlebars', hbs.engine);
-app.set('view engine', '.handlebars');
-app.set('views', path.join(__dirname, '/src/views'));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '/public')));
+app.use(cookieParser());
 
-app.use('/api/products', productsRouter);
-app.use('/', viewsRouter);
+const hbs = create({ });
+app.engine('handlebars', hbs.engine);
+app.set('view engine', 'handlebars');
+app.set('views', path.join(__dirname, 'src', 'views'));
 
-let productos = [];
+const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/ecommerce';
+mongoose.connect(mongoUri).then(() => {
+    console.log('✅ Mongo conectado');
 
-io.on('connection', (socket) => {
-    console.log('Cliente conectado');
+    initPassport(process.env.JWT_SECRET || 'devsecret');
+    app.use(passport.initialize());
 
-    socket.emit('updateProducts', productos);
+    app.use('/api/products', productsRouter);
+    app.use('/api/carts', cartsRouter);
+    app.use('/', viewsRouter);
 
-    socket.on('newProduct', (data) => {
-        const { title, price } = data;
-        if (
-            !title || price == null ||
-            typeof title !== 'string' ||
-            typeof price !== 'number' || isNaN(price)
-        ) return;
+    app.use('/api/sessions', sessionsRouter);
+    app.use('/api/users', usersRouter);
 
-        productos.push({ title, price });
-        io.emit('updateProducts', productos);
-    });
-
-    socket.on('deleteProduct', (title) => {
-        productos = productos.filter(p => p.title !== title);
-        io.emit('updateProducts', productos);
-    });
+    const PORT = process.env.PORT || 8080;
+    app.listen(PORT, () => console.log(`🚀 http://localhost:${PORT}`));
+}).catch(err => {
+    console.error('❌ Error conectando a MongoDB:', err.message);
+    process.exit(1);
 });
 
-const PORT = 8080;
-server.listen(PORT, () => {
-    console.log(`Servidor escuchando en http://localhost:${PORT}`);
-});
+

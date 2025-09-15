@@ -1,0 +1,29 @@
+<h1>Login</h1>
+<form id="loginForm" class="card" style="max-width:420px;">
+    <label>Email</label>
+    <input type="email" name="email" required />
+    <label>Contraseña</label>
+    <input type="password" name="password" required />
+    <button type="submit">Ingresar</button>
+    <p id="msg" style="color:crimson;"></p>
+</form>
+
+<script>
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch('/api/sessions/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+            credentials: 'include'
+        });
+        if (res.ok) {
+            window.location.href = '/profile';
+        } else {
+            const j = await res.json().catch(() => ({ error: 'Error' }));
+            document.getElementById('msg').textContent = j.error || 'Credenciales inválidas';
+        }
+    });
+</script>
